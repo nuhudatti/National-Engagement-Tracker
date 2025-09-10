@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Title & Description -->
+    <title>National Engagement Tracker</title>
+    <meta name="description" content="AI-powered Engagement Tracker for attention, fatigue, hand activity, and speech analysis. Built for NITDA/NCAIR — polished with Apple-grade UI and ready for global standard adoption.">
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://nuhudatti.github.io/National-Engagement-Tracker/">
+    <meta property="og:title" content="Engagement Tracker">
+    <meta property="og:description" content="Next-gen AI Engagement Tracker — measuring attention, fatigue, hand activity, and speech in real-time. Trusted for national integration.">
+    <meta property="og:image" content="meta.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://nuhudatti.github.io/National-Engagement-Tracker/">
+    <meta name="twitter:title" content="National Engagement Tracker">
+    <meta name="twitter:description" content="AI-driven UI that redefines engagement monitoring.">
+    <meta name="twitter:image" content="meta.png">
+
+    <!-- Icons -->
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+
+    <!-- Theme -->
+    <meta name="theme-color" content="#2563eb">
+    <meta name="msapplication-TileColor" content="#2563eb">
+    <title>Engagement Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #3b82f6;
+            --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            --secondary: #0ea5e9;
+            --accent: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.8);
+        }
+        
+        body {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .neu-card {
+            border-radius: 24px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            box-shadow:  20px 20px 60px #d9d9d9, 
+                        -20px -20px 60px #ffffff;
+        }
+        
+        .stat-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-left: 5px solid var(--primary);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.7), rgba(255,255,255,0.2));
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .attention .progress-fill { background: var(--success); }
+        .fatigue .progress-fill { background: var(--warning); }
+        .hand .progress-fill { background: var(--accent); }
+        .speech .progress-fill { background: var(--secondary); }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .live-indicator {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--danger);
+            margin-right: 10px;
+            position: relative;
+        }
+        
+        .live-indicator::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border-radius: 50%;
+            background: var(--danger);
+            opacity: 0.5;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.7; }
+            70% { transform: scale(1.5); opacity: 0; }
+            100% { transform: scale(0.8); opacity: 0; }
+        }
+        
+        .log-entry {
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border-radius: 0 12px 12px 0;
+            background: rgba(255, 255, 255, 0.6);
+            animation: slideIn 0.5s ease-out;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .video-container {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            transform: translateZ(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .video-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        .video-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            padding: 24px;
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .stat-card {
+                border-left: 4px solid var(--primary);
+                border-top: none !important;
+            }
+            
+            .video-overlay {
+                padding: 16px;
+            }
+            
+            .glass-effect {
+                backdrop-filter: blur(8px);
+            }
+        }
+        
+        /* Custom scrollbar */
+        #log_area::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #log_area::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 4px;
+        }
+        
+        #log_area::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        #log_area::-webkit-scrollbar-thumb:hover {
+            background: #2563eb;
+        }
+        
+        /* Loading animation for metrics */
+        .loading {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 6px;
+            min-height: 28px;
+            width: 80%;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Animated background elements -->
+    <div class="fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-200 rounded-full blur-3xl opacity-30 floating-element" style="animation-delay: 0s;"></div>
+        <div class="absolute top-1/4 -left-20 w-60 h-60 bg-purple-200 rounded-full blur-3xl opacity-30 floating-element" style="animation-delay: 1s;"></div>
+        <div class="absolute bottom-0 right-1/4 w-72 h-72 bg-cyan-200 rounded-full blur-3xl opacity-30 floating-element" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-effect py-5 px-6 md:px-8 flex justify-between items-center shadow-sm sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg">
+                <i class="fas fa-brain text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-800"> Engagement Tracker</h1>
+                <p class="text-xs text-slate-600">AI-Powered Real-time Analytics</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+            <div class="hidden md:flex items-center text-sm text-slate-600 bg-white/80 px-3 py-1.5 rounded-full shadow-sm">
+                <span class="live-indicator"></span>
+                <span>Live Session</span>
+            </div>
+            <button onclick="window.location.href='/end_session'" class="bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-4 py-2.5 rounded-xl shadow-md transition-all flex items-center space-x-2 group">
+                <i class="fas fa-stop-circle group-hover:scale-110 transition-transform"></i>
+                <span class="hidden sm:inline">End Session</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-8 max-w-7xl">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Video Feed -->
+            <div class="video-container">
+                <img id="bg" src="{{ url_for('video_feed') }}" alt="Live Video Feed" class="w-full h-auto">
+                <div class="video-overlay">
+                    <h2 class="text-lg md:text-xl font-semibold">Live Participant Feed</h2>
+                    <p class="text-xs md:text-sm opacity-90">Real-time engagement analysis in progress</p>
+                </div>
+            </div>
+
+            <!-- Analytics Panel -->
+            <div class="glass-effect rounded-3xl p-6 shadow-xl">
+                <h2 class="text-xl md:text-2xl font-semibold text-slate-800 mb-6 flex items-center">
+                    <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                        <i class="fas fa-chart-line text-blue-600"></i>
+                    </div>
+                    Engagement Metrics
+                </h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+                    <div class="stat-card neu-card rounded-2xl p-5 attention">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-sm font-medium text-slate-500 mb-1">Attention</h3>
+                                <p id="attention" class="text-2xl md:text-3xl font-bold text-slate-800">N/A</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center shadow-sm">
+                                <i class="fas fa-eye text-green-600 text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card neu-card rounded-2xl p-5 fatigue">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-sm font-medium text-slate-500 mb-1">Fatigue</h3>
+                                <p id="fatigue" class="text-2xl md:text-3xl font-bold text-slate-800">N/A</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center shadow-sm">
+                                <i class="fas fa-tired text-amber-600 text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card neu-card rounded-2xl p-5 hand">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-sm font-medium text-slate-500 mb-1">Hand Activity</h3>
+                                <p id="hand" class="text-2xl md:text-3xl font-bold text-slate-800">N/A</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center shadow-sm">
+                                <i class="fas fa-hand-paper text-purple-600 text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card neu-card rounded-2xl p-5 speech">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-sm font-medium text-slate-500 mb-1">Speech</h3>
+                                <p id="speech" class="text-2xl md:text-3xl font-bold text-slate-800">...</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center shadow-sm">
+                                <i class="fas fa-microphone text-blue-600 text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="neu-card rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-5">
+                        <h2 class="text-lg md:text-xl font-semibold text-slate-800 flex items-center">
+                            <div class="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-list-alt text-blue-600"></i>
+                            </div>
+                            Activity Log
+                        </h2>
+                        <span class="text-xs text-slate-500 bg-white/80 px-2 py-1 rounded-full">Real-time updates</span>
+                    </div>
+                    <div id="log_area" class="h-72 overflow-y-auto space-y-4 pr-3">
+                        <!-- Log entries will be added here dynamically -->
+                        <div class="text-center text-slate-400 py-10">
+                            <i class="fas fa-comment-slash text-4xl mb-3 opacity-50"></i>
+                            <p>Waiting for session activity...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Home Button (NITDA Standard + Annotated + Accessible) -->
+<a href="./index.html#1" aria-label="Go to homepage" 
+   class="fixed bottom-6 left-6 z-40">
+  
+  <button type="button"
+    class="flex items-center gap-2
+           bg-white                             /* white background */
+           border-2 border-[#1e3a8a]            /* deep blue border (Nigerian gov color) */
+           text-[#1e3a8a]                       /* matching blue text */
+           font-semibold                        /* clear bold text */
+           py-2.5 px-4                          /* balanced padding */
+           rounded-full                         /* pill-shaped button */
+           shadow-md                            /* soft shadow */
+           hover:shadow-lg                      /* stronger shadow on hover */
+           transition-all duration-300          /* smooth transition */
+           transform hover:scale-105            /* gentle scale up on hover */
+           hover:bg-[#1e3a8a]/10                /* light blue hover background */
+           focus:outline-none                   /* removes default focus outline */
+           focus:ring-2 focus:ring-[#1e3a8a]    /* accessible blue ring */
+           focus:ring-offset-2">
+
+    <!-- Icon (Home symbol) -->
+    <svg xmlns="http://www.w3.org/2000/svg"
+         class="h-5 w-5"
+         fill="none"
+         viewBox="0 0 24 24"
+         stroke="currentColor"
+         aria-hidden="true">
+      <path stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 
+            01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 
+            011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+    </svg>
+
+    <!-- Visible label (optional hide on small screens) -->
+    <span class="sr-only md:not-sr-only">Back</span>
+  </button>
+</a>
+
+    <!-- Footer -->
+    <footer class="glass-effect py-4 px-8 text-center text-sm text-slate-600 border-t mt-8">
+        <p>Engagement Tracker v2.0 • Powered by AI Analytics • NITDA/NCAIR Certified</p>
+    </footer>
+
+    <script>
+        var socket = io();
+        
+        // Update metrics and progress bars
+        socket.on('update_activities', function (data) {
+            document.getElementById('attention').innerText = data[0];
+            document.getElementById('fatigue').innerText = data[1];
+            document.getElementById('hand').innerText = data[2];
+            document.getElementById('speech').innerText = data[3];
+            
+            // Update progress bars
+            document.querySelector('.attention .progress-fill').style.width = data[0] + '%';
+            document.querySelector('.fatigue .progress-fill').style.width = data[1] + '%';
+            document.querySelector('.hand .progress-fill').style.width = data[2] + '%';
+            document.querySelector('.speech .progress-fill').style.width = data[3] + '%';
+        });
+        
+        // Update log area with new entries
+        socket.on('update_log', function (data) {
+            var logArea = document.getElementById('log_area');
+            
+            // Remove placeholder if it exists
+            if (logArea.querySelector('.text-center')) {
+                logArea.innerHTML = '';
+            }
+            
+            var logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            
+            var timestamp = document.createElement('div');
+            timestamp.className = 'text-xs text-slate-500 mb-1';
+            timestamp.innerText = data.timestamp;
+            
+            var content = document.createElement('div');
+            content.className = 'text-sm text-slate-700';
+            
+            // Add appropriate icon based on event type
+            let iconClass = 'fas fa-info-circle text-blue-500';
+            if (data.event_type.includes('Attention')) iconClass = 'fas fa-eye text-green-500';
+            if (data.event_type.includes('Fatigue')) iconClass = 'fas fa-bed text-amber-500';
+            if (data.event_type.includes('Hand')) iconClass = 'fas fa-hand-paper text-purple-500';
+            if (data.event_type.includes('Speech')) iconClass = 'fas fa-microphone text-blue-400';
+            
+            var eventText = `<i class="${iconClass} mr-2"></i><span class="font-medium">${data.event_type}</span>: ${data.description}`;
+            if (data.speech_context) {
+                eventText += ` <span class="text-blue-500 font-medium">(Context: "${data.speech_context}")</span>`;
+            }
+            
+            content.innerHTML = eventText;
+            
+            logEntry.appendChild(timestamp);
+            logEntry.appendChild(content);
+            
+            logArea.appendChild(logEntry);
+            logArea.scrollTop = logArea.scrollHeight;
+        });
+        
+        // Add some sample data for demonstration (remove in production)
+        setTimeout(() => {
+            socket.emit('update_activities', [85, 23, 67, 42]);
+            
+            const sampleLog = {
+                timestamp: new Date().toLocaleTimeString(),
+                event_type: 'Attention Update',
+                description: 'Participant attention level increased',
+                speech_context: ''
+            };
+            
+            socket.emit('update_log', sampleLog);
+        }, 1500);
+    </script>
+</body>
+</html>

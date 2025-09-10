@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Report - National Engagement Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #3b82f6;
+            --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            --secondary: #0ea5e9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .neu-card {
+            border-radius: 24px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            box-shadow: 20px 20px 60px #d9d9d9, 
+                       -20px -20px 60px #ffffff;
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .checkmark {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 5;
+            stroke: #10b981;
+            stroke-miterlimit: 10;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+        }
+        
+        .checkmark-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 5;
+            stroke-miterlimit: 10;
+            stroke: #10b981;
+            fill: none;
+            animation: stroke .6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+        
+        .checkmark-check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke .3s cubic-bezier(0.65, 0, 0.45, 1) .8s forwards;
+        }
+        
+        @keyframes stroke {
+            100% { stroke-dashoffset: 0; }
+        }
+        
+        @keyframes scale {
+            0%, 100% { transform: none; }
+            50% { transform: scale3d(1.1, 1.1, 1); }
+        }
+        
+        @keyframes fill {
+            100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
+        }
+        
+        .download-btn {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+        
+        .download-btn:active {
+            transform: translateY(0);
+        }
+        
+        .download-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255, 255, 255, 0.2), transparent);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .download-btn:hover::after {
+            transform: translateY(0);
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <!-- Animated background elements -->
+    <div class="fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-200 rounded-full blur-3xl opacity-30 floating-element" style="animation-delay: 0s;"></div>
+        <div class="absolute top-1/4 -left-20 w-60 h-60 bg-purple-200 rounded-full blur-3xl opacity-30 floating-element" style="animation-delay: 1s;"></div>
+        <div class="absolute bottom-0 right-1/4 w-72 h-72 bg-cyan-200 rounded-full blur-3xl opacity-30 floating-element" style="animation-delay: 2s;"></div>
+    </div>
+
+    <div class="glass-effect rounded-3xl p-8 md:p-10 max-w-2xl w-full shadow-2xl">
+        <div class="text-center mb-8">
+            <!-- Animated success checkmark -->
+            <div class="flex justify-center mb-6">
+                <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                    <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                    <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                </svg>
+            </div>
+            
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-4">Session Completed Successfully</h1>
+            <p class="text-lg text-slate-600 mb-2">Your engagement tracking session has ended.</p>
+            <p class="text-slate-500">All logs, analytics, and comprehensive reports have been saved to the system.</p>
+        </div>
+        
+        <div class="neu-card rounded-2xl p-6 mb-8">
+            <h2 class="text-xl font-semibold text-slate-800 mb-4 flex items-center">
+                <div class="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                    <i class="fas fa-file-alt text-blue-600"></i>
+                </div>
+                Session Reports Generated
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex items-center p-3 bg-white rounded-xl shadow-sm">
+                    <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center mr-3">
+                        <i class="fas fa-chart-line text-green-600"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-slate-800">Engagement Report</p>
+                        <p class="text-sm text-slate-500">PDF Analysis</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center p-3 bg-white rounded-xl shadow-sm">
+                    <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center mr-3">
+                        <i class="fas fa-file-csv text-purple-600"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-slate-800">Data Export</p>
+                        <p class="text-sm text-slate-500">CSV Format</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center p-3 bg-white rounded-xl shadow-sm">
+                    <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center mr-3">
+                        <i class="fas fa-chart-bar text-amber-600"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-slate-800">Analytics</p>
+                        <p class="text-sm text-slate-500">Visualizations</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center p-3 bg-white rounded-xl shadow-sm">
+                    <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                        <i class="fas fa-history text-blue-600"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-slate-800">Session Logs</p>
+                        <p class="text-sm text-slate-500">Detailed timeline</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center">
+            <p class="text-slate-600 mb-6">Download your comprehensive engagement report for detailed analysis</p>
+            
+            <a href="{{url_for('download')}}" class="inline-block">
+                <button class="download-btn text-white font-semibold py-4 px-8 rounded-xl flex items-center space-x-3 mx-auto pulse">
+                    <i class="fas fa-download"></i>
+                    <span>Download Full Report</span>
+                </button>
+            </a>
+            
+            <p class="text-sm text-slate-500 mt-6">Engagement Tracker v2.0 • NITDA/NCAIR Certified</p>
+        </div>
+    </div>
+
+    <!-- Home Button (NITDA Standard + Annotated + Accessible) -->
+<a href="./index.html#3" aria-label="Go to homepage" 
+   class="fixed bottom-6 left-6 z-40">
+  
+  <button type="button"
+    class="flex items-center gap-2
+           bg-white                             /* white background */
+           border-2 border-[#1e3a8a]            /* deep blue border (Nigerian gov color) */
+           text-[#1e3a8a]                       /* matching blue text */
+           font-semibold                        /* clear bold text */
+           py-2.5 px-4                          /* balanced padding */
+           rounded-full                         /* pill-shaped button */
+           shadow-md                            /* soft shadow */
+           hover:shadow-lg                      /* stronger shadow on hover */
+           transition-all duration-300          /* smooth transition */
+           transform hover:scale-105            /* gentle scale up on hover */
+           hover:bg-[#1e3a8a]/10                /* light blue hover background */
+           focus:outline-none                   /* removes default focus outline */
+           focus:ring-2 focus:ring-[#1e3a8a]    /* accessible blue ring */
+           focus:ring-offset-2">
+
+    <!-- Icon (Home symbol) -->
+    <svg xmlns="http://www.w3.org/2000/svg"
+         class="h-5 w-5"
+         fill="none"
+         viewBox="0 0 24 24"
+         stroke="currentColor"
+         aria-hidden="true">
+      <path stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 
+            01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 
+            011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+    </svg>
+
+    <!-- Visible label (optional hide on small screens) -->
+    <span class="sr-only md:not-sr-only">Back</span>
+  </button>
+</a>
+
+    <script>
+        // Add subtle animation to the download button
+        document.addEventListener('DOMContentLoaded', function() {
+            const downloadBtn = document.querySelector('.download-btn');
+            
+            downloadBtn.addEventListener('mouseenter', function() {
+                this.classList.add('shadow-lg');
+            });
+            
+            downloadBtn.addEventListener('mouseleave', function() {
+                this.classList.remove('shadow-lg');
+            });
+        });
+    </script>
+</body>
+</html>
